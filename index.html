@@ -91,6 +91,12 @@ td:last-child:not([colspan]),th:last-child{text-align:right;font-weight:800}
 .dlg .btn{width:100%;justify-content:center;margin-top:10px}
 .big{font-size:60px;font-weight:800;color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html{overflow:hidden}
+#stage{position:fixed!important}
+#stage.port #top{height:auto;flex-wrap:wrap;justify-content:center;padding:10px;gap:10px}.port #top h1{width:100%;justify-content:center}.port #top .chip{min-width:110px}
+.port #seeds{top:1100px;flex-wrap:wrap;padding:0 10px}.port #hint{top:1050px;max-width:690px}
+.port #bg{width:100%;height:100%}
+.port #menu .wrap{width:660px;grid-template-columns:1fr;gap:16px}.port #menu{overflow:auto}
 </style></head><body>
 <div id="stage">
 <svg id="bg" viewBox="0 0 1280 720" aria-hidden="true"><g fill="#9bcf33"><ellipse cx="180" cy="300" rx="170" ry="70"/><ellipse cx="1100" cy="560" rx="200" ry="80"/><ellipse cx="640" cy="690" rx="300" ry="40"/><ellipse cx="1110" cy="160" rx="140" ry="50"/></g></svg>
@@ -136,7 +142,7 @@ function lsGet(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.p
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 const DECOR=[['barn',8,72],['windmill',1140,74],['scarecrow',22,340],['hay',22,455],['wheelb',1150,352],['n_crate',1175,440],['n_sack',1200,510],['n_sign',1105,488]];
 $('decor').innerHTML=DECOR.map(([k,l,t])=>`<img class="d" src="${A[k]}" alt="" style="left:${l}px;top:${t}px;width:${Z[k][0]}px;z-index:${t+Z[k][1]}">`).join('');
-function fit(){const s=Math.min(innerWidth/1280,innerHeight/720),st=$('stage');st.style.transform=`scale(${s})`;st.style.marginLeft=(-640*s)+'px';st.style.marginTop=(-360*s)+'px'}
+function fit(){const p=innerHeight>innerWidth,w=p?720:1280,h=p?1280:720,s=Math.min(innerWidth/w,innerHeight/h),st=$('stage');st.classList.toggle('port',p);st.style.width=w+'px';st.style.height=h+'px';st.style.transform=`scale(${s})`;st.style.marginLeft=(-w/2*s)+'px';st.style.marginTop=(-h/2*s)+'px'}
 addEventListener('resize',fit);fit();
 /* audio */
 let ac=null,muted=lsGet('farmMuted',false);
@@ -170,7 +176,7 @@ let hov=-1,tool='';
 function updCur(){const p=plots[hov];const t=(p&&state==='play')?(p.s==='dry'?'water':p.s==='ripe'?'sickle':''):'';const c=$('cur');
  if(t!==tool){tool=t;c.innerHTML=t==='water'?`<img src="${A.can}" alt="">`:t==='sickle'?SICKLE:''}
  c.style.display=t?'block':'none'}
-$('stage').addEventListener('pointermove',e=>{const r=$('stage').getBoundingClientRect(),sc=r.width/1280,c=$('cur');c.style.left=(e.clientX-r.left)/sc+'px';c.style.top=(e.clientY-r.top)/sc+'px';
+$('stage').addEventListener('pointermove',e=>{const r=$('stage').getBoundingClientRect(),sc=r.width/$('stage').offsetWidth,c=$('cur');c.style.left=(e.clientX-r.left)/sc+'px';c.style.top=(e.clientY-r.top)/sc+'px';
  const b=e.target.closest&&e.target.closest('.plot');hov=b?+b.dataset.i:-1;updCur()});
 $('stage').addEventListener('pointerleave',()=>{hov=-1;updCur()});
 /* kéo rê chuột: gieo, tưới, thu hoạch liên tiếp nhiều ô */
@@ -182,7 +188,7 @@ $('stage').addEventListener('pointermove',e=>{if(!dragging||state!=='play')retur
  if(i!==lastP){lastP=i;if(i>=0){hov=i;tap(i)}}});
 ['pointerup','pointercancel','blur'].forEach(t=>addEventListener(t,()=>{dragging=false;lastP=-1}));
 /* ô đất xếp chéo */
-const R=6,C=6,S=.82,OX=640,OY=98,TW=Math.round(Z.n_soil[0]*S),TH=Math.round(Z.n_soil[1]*S),SX=TW/2,SY=TH*.47;
+const PORT=innerHeight>innerWidth,R=6,C=6,S=PORT?.56:.82,OX=PORT?360:640,OY=PORT?440:98,TW=Math.round(Z.n_soil[0]*S),TH=Math.round(Z.n_soil[1]*S),SX=TW/2,SY=TH*.47;
 function tile(k){k=NT[k]||k;return `<img class="t" src="${A[k]}" alt="" style="width:${Math.round(Z[k][0]*S)}px">`}
 function setEmpty(p){p.s='empty';p.crop=null;p.el.className='plot empty';p.el.innerHTML=tile('soil')+'<span class="hit"></span>';p.pb=null;p.pat=null;p.el.setAttribute('aria-label','Ô đất trống')}
 function makePlots(){$('plots').innerHTML='';plots=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++){const b=document.createElement('button'),i=plots.length;
