@@ -99,6 +99,7 @@ html{overflow:hidden}
 .port #menu .wrap{width:660px;grid-template-columns:1fr;gap:16px}.port #menu{overflow:auto}
 </style></head><body>
 <div id="stage">
+<script>/* canh vừa màn ngay từ khung hình đầu, hiện khi tải xong */(function(){var p=innerHeight>innerWidth,w=p?720:1280,h=p?1280:720,s=Math.min(innerWidth/w,innerHeight/h),st=document.getElementById('stage');st.classList.toggle('port',p);st.style.width=w+'px';st.style.height=h+'px';st.style.transform='scale('+s+')';st.style.marginLeft=(-w/2*s)+'px';st.style.marginTop=(-h/2*s)+'px';st.style.visibility='hidden';addEventListener('DOMContentLoaded',function(){st.style.visibility=''})})()</script>
 <svg id="bg" viewBox="0 0 1280 720" aria-hidden="true"><g fill="#9bcf33"><ellipse cx="180" cy="300" rx="170" ry="70"/><ellipse cx="1100" cy="560" rx="200" ry="80"/><ellipse cx="640" cy="690" rx="300" ry="40"/><ellipse cx="1110" cy="160" rx="140" ry="50"/></g></svg>
 <div id="cur"></div><div id="game"><div id="decor"></div>
 <div id="plots"></div>
